@@ -1,12 +1,12 @@
-import { foto } from '../../data/restaurantes'
 import { Container } from '../../styles'
+import { capitaliza } from '../../utils'
 import * as S from './styles'
 
-const Banner = ({ nome, tipo, capa }) => (
-  <S.Banner $imagem={foto(capa, 1600, 560)}>
+const Banner = ({ titulo, tipo, capa }) => (
+  <S.Banner $imagem={capa}>
     <Container>
-      <S.Tipo>{tipo}</S.Tipo>
-      <S.Nome>{nome}</S.Nome>
+      <S.Tipo>{capitaliza(tipo)}</S.Tipo>
+      <S.Nome>{titulo}</S.Nome>
     </Container>
   </S.Banner>
 )
