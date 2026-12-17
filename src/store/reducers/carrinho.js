@@ -1,8 +1,11 @@
 import { createSlice, nanoid } from '@reduxjs/toolkit'
 
+// etapas da lateral: 'carrinho' -> 'entrega' -> 'pagamento' -> 'confirmacao'
 const initialState = {
   itens: [],
-  aberto: false
+  aberto: false,
+  etapa: 'carrinho',
+  pedido: null
 }
 
 const carrinhoSlice = createSlice({
@@ -23,14 +26,25 @@ const carrinhoSlice = createSlice({
     },
     abrir: (state) => {
       state.aberto = true
+      if (state.etapa !== 'confirmacao') state.etapa = 'carrinho'
     },
     fechar: (state) => {
       state.aberto = false
-    }
+    },
+    irPara: (state, action) => {
+      state.etapa = action.payload
+    },
+    // guarda o número do pedido que a API devolveu e mostra a confirmação
+    pedidoRealizado: (state, action) => {
+      state.pedido = action.payload
+      state.etapa = 'confirmacao'
+    },
+    // depois de concluir, o carrinho volta ao começo
+    concluir: () => initialState
   }
 })
 
-export const { adicionar, remover, abrir, fechar } = carrinhoSlice.actions
+export const { adicionar, remover, abrir, fechar, irPara, pedidoRealizado, concluir } = carrinhoSlice.actions
 
 // valor da compra: soma do preço de todos os produtos
 export const selecionaTotal = (state) =>
