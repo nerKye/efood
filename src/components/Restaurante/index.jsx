@@ -1,6 +1,6 @@
 import Tag from '../Tag'
-import { foto } from '../../data/restaurantes'
 import { cores } from '../../styles'
+import { capitaliza, resume } from '../../utils'
 import * as S from './styles'
 
 const Estrela = () => (
@@ -9,22 +9,22 @@ const Estrela = () => (
   </svg>
 )
 
-const Restaurante = ({ id, nome, tipo, destaque, nota, capa, descricao }) => (
+const Restaurante = ({ id, titulo, tipo, destacado, avaliacao, capa, descricao }) => (
   <S.Card>
-    <S.Imagem src={foto(capa, 944, 434)} alt={nome} loading="lazy" />
+    <S.Imagem src={capa} alt={titulo} loading="lazy" />
     <S.Tags>
-      {destaque && <Tag>Destaque da semana</Tag>}
-      <Tag>{tipo}</Tag>
+      {destacado && <Tag>Destaque da semana</Tag>}
+      <Tag>{capitaliza(tipo)}</Tag>
     </S.Tags>
     <S.Conteudo>
       <S.Topo>
-        <h2>{nome}</h2>
+        <h2>{titulo}</h2>
         <S.Nota>
-          {nota.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}
+          {avaliacao.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}
           <Estrela />
         </S.Nota>
       </S.Topo>
-      <S.Descricao>{descricao}</S.Descricao>
+      <S.Descricao>{resume(descricao, 250)}</S.Descricao>
       <S.Botao to={`/perfil/${id}`}>Saiba mais</S.Botao>
     </S.Conteudo>
   </S.Card>
