@@ -47,3 +47,11 @@ export const Texto = styled.span`
     }
   }
 `
+
+export const BotaoCarrinho = styled.button`
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+`
