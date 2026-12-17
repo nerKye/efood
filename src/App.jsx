@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
+import Carrinho from './components/Carrinho'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Perfil from './pages/Perfil'
@@ -26,6 +27,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Footer />
+      <Carrinho />
     </>
   )
 }
