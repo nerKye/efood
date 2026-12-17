@@ -1,20 +1,39 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
-import { fechar, remover, selecionaTotal } from '../../store/reducers/carrinho'
+import Confirmacao from '../Checkout/Confirmacao'
+import Entrega, { entregaVazia } from '../Checkout/Entrega'
+import Pagamento, { pagamentoVazio } from '../Checkout/Pagamento'
+import { concluir, fechar, irPara, remover, selecionaTotal } from '../../store/reducers/carrinho'
 import { formataPreco } from '../../utils'
 import * as S from './styles'
 
 const Carrinho = () => {
   const dispatch = useDispatch()
-  const { itens, aberto } = useSelector((state) => state.carrinho)
+  const { itens, aberto, etapa } = useSelector((state) => state.carrinho)
   const total = useSelector(selecionaTotal)
+
+  // os dados digitados ficam aqui para não se perderem ao voltar de uma etapa
+  const [entrega, setEntrega] = useState(entregaVazia)
+  const [pagamento, setPagamento] = useState(pagamentoVazio)
+
+  const terminar = useCallback(() => {
+    dispatch(concluir())
+    setEntrega(entregaVazia)
+    setPagamento(pagamentoVazio)
+  }, [dispatch])
+
+  // depois do pedido feito, fechar a lateral também conclui
+  const fecharLateral = useCallback(() => {
+    if (etapa === 'confirmacao') terminar()
+    else dispatch(fechar())
+  }, [etapa, terminar, dispatch])
 
   useEffect(() => {
     if (!aberto) return
-    // fecha com Esc e trava a rolagem da página enquanto o carrinho está aberto
+    // fecha com Esc e trava a rolagem da página enquanto a lateral está aberta
     const teclaEsc = (e) => {
-      if (e.key === 'Escape') dispatch(fechar())
+      if (e.key === 'Escape') fecharLateral()
     }
     document.addEventListener('keydown', teclaEsc)
     document.body.style.overflow = 'hidden'
@@ -22,19 +41,20 @@ const Carrinho = () => {
       document.removeEventListener('keydown', teclaEsc)
       document.body.style.overflow = ''
     }
-  }, [aberto, dispatch])
+  }, [aberto, fecharLateral])
 
   if (!aberto) return null
 
-  return (
-    <S.Overlay onClick={() => dispatch(fechar())}>
-      <S.Lateral aria-label="Carrinho" onClick={(e) => e.stopPropagation()}>
-        <S.Fechar type="button" onClick={() => dispatch(fechar())} aria-label="Fechar carrinho">
-          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </S.Fechar>
-
+  let conteudo
+  if (etapa === 'entrega') {
+    conteudo = <Entrega dados={entrega} setDados={setEntrega} />
+  } else if (etapa === 'pagamento') {
+    conteudo = <Pagamento dados={pagamento} setDados={setPagamento} entrega={entrega} />
+  } else if (etapa === 'confirmacao') {
+    conteudo = <Confirmacao aoConcluir={terminar} />
+  } else {
+    conteudo = (
+      <>
         {itens.length === 0 ? (
           <S.Vazio>O carrinho está vazio. Escolha um prato e clique em "Adicionar ao carrinho".</S.Vazio>
         ) : (
@@ -65,9 +85,22 @@ const Carrinho = () => {
             </S.Total>
           </>
         )}
-        <S.Botao type="button" disabled={itens.length === 0}>
+        <S.Botao type="button" disabled={itens.length === 0} onClick={() => dispatch(irPara('entrega'))}>
           Continuar com a entrega
         </S.Botao>
+      </>
+    )
+  }
+
+  return (
+    <S.Overlay onClick={fecharLateral}>
+      <S.Lateral aria-label="Carrinho" onClick={(e) => e.stopPropagation()}>
+        <S.Fechar type="button" onClick={fecharLateral} aria-label="Fechar carrinho">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </S.Fechar>
+        {conteudo}
       </S.Lateral>
     </S.Overlay>
   )
