@@ -7,7 +7,9 @@ Projeto do curso Full Stack Designer (EBAC), feito a partir do layout do Figma.
 O site tem duas páginas:
 
 - **Home** (`/`): lista de restaurantes com tipo de cozinha, nota e descrição
-- **Perfil** (`/perfil/:id`): banner do restaurante e o cardápio com os pratos
+- **Perfil** (`/perfil/:id`): banner do restaurante e o cardápio com os pratos. Em "Mais detalhes" abre uma modal com a foto, a descrição completa, a porção e o preço do prato
+
+Os restaurantes e os cardápios vêm por AJAX (`fetch`) da [API da EBAC](https://api-ebac.vercel.app/api/efood/restaurantes). Enquanto os dados chegam aparece um aviso de carregamento, e se a API falhar aparece uma mensagem com o botão "Tentar de novo".
 
 ## Tecnologias
 
@@ -25,8 +27,7 @@ npm run dev
 ## Estrutura
 
 - `src/pages`: páginas Home e Perfil
-- `src/components`: Hero, Header, Banner, Footer, Logo, Tag, Restaurante, ListaRestaurantes, Prato e ListaPratos, cada um com seu `styles.js`
-- `src/data/restaurantes.js`: dados dos restaurantes e dos cardápios
+- `src/components`: Hero, Header, Banner, Footer, Logo, Tag, Restaurante, ListaRestaurantes, Prato, ListaPratos, Modal e Mensagem, cada um com seu `styles.js`
+- `src/services/api.js`: chamadas à API
+- `src/utils.js`: formatação de preço, resumo de textos e outros ajudantes
 - `src/styles.js`: cores, estilo global e o `Container`
-
-As fotos são do [Unsplash](https://unsplash.com).
