@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { useDispatch } from 'react-redux'
 
+import { abrir, adicionar } from '../../store/reducers/carrinho'
 import { formataPreco, textoPorcao } from '../../utils'
 import * as S from './styles'
 
 const Modal = ({ prato, aoFechar }) => {
+  const dispatch = useDispatch()
   const botaoFechar = useRef(null)
 
   useEffect(() => {
@@ -20,6 +23,13 @@ const Modal = ({ prato, aoFechar }) => {
       document.body.style.overflow = ''
     }
   }, [aoFechar])
+
+  // coloca o prato no carrinho, fecha a modal e mostra o carrinho
+  const adicionarAoCarrinho = () => {
+    dispatch(adicionar(prato))
+    aoFechar()
+    dispatch(abrir())
+  }
 
   return (
     <S.Overlay onClick={aoFechar}>
@@ -39,7 +49,9 @@ const Modal = ({ prato, aoFechar }) => {
           <S.Titulo id="modal-titulo">{prato.nome}</S.Titulo>
           <S.Texto>{prato.descricao}</S.Texto>
           <S.Texto>{textoPorcao(prato.porcao)}</S.Texto>
-          <S.Botao type="button">Adicionar ao carrinho - {formataPreco(prato.preco)}</S.Botao>
+          <S.Botao type="button" onClick={adicionarAoCarrinho}>
+            Adicionar ao carrinho - {formataPreco(prato.preco)}
+          </S.Botao>
         </S.Info>
       </S.Conteudo>
     </S.Overlay>
