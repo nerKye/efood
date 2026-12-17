@@ -1,12 +1,14 @@
-import { foto } from '../../data/restaurantes'
+import { resume } from '../../utils'
 import * as S from './styles'
 
-const Prato = ({ nome, descricao, foto: imagem }) => (
+const Prato = ({ nome, descricao, foto, aoAbrir }) => (
   <S.Card>
-    <S.Imagem src={foto(imagem, 608, 334)} alt={nome} loading="lazy" />
+    <S.Imagem src={foto} alt={nome} loading="lazy" />
     <S.Titulo>{nome}</S.Titulo>
-    <S.Descricao>{descricao}</S.Descricao>
-    <S.Botao type="button">Adicionar ao carrinho</S.Botao>
+    <S.Descricao>{resume(descricao, 160)}</S.Descricao>
+    <S.Botao type="button" onClick={aoAbrir}>
+      Mais detalhes
+    </S.Botao>
   </S.Card>
 )
 
